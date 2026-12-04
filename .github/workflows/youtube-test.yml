@@ -1,0 +1,17 @@
+name: YouTube deneme yüklemesi
+on:
+  workflow_dispatch:
+    inputs:
+      folder: { description: 'Yüklenecek klasör (örn. queue/f16_fel_hume)', required: true }
+      privacy: { description: 'public / unlisted / private', required: true, default: 'private' }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/youtube.py "${{ inputs.folder }}"
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ inputs.privacy }}
