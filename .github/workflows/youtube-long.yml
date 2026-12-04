@@ -1,0 +1,31 @@
+name: YouTube uzun videolar
+on:
+  push:
+    paths: ['youtube/**/post.json']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: { group: youtube-long, cancel-in-progress: false }
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Yüklenmemiş yatay videoları yükle (zamanlanmış yayın)
+        run: |
+          for d in youtube/*/; do
+            [ -f "$d/YT_ID" ] && continue
+            [ -f "$d/1.mp4" ] || continue
+            python3 scripts/youtube.py "$d"
+          done
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+      - name: Yüklenenleri işaretle, videoyu depodan kaldır
+        run: |
+          git config user.name "paylasim-bot"; git config user.email "paylasim-bot@users.noreply.github.com"
+          for d in youtube/*/; do [ -f "$d/YT_ID" ] && git rm -q --ignore-unmatch "$d/1.mp4"; done
+          git add -A youtube
+          git diff --cached --quiet || { git commit -m "YouTube'a yüklendi (yatay)"; for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done; }

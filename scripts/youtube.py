@@ -19,15 +19,18 @@ def main(folder):
         data=urllib.parse.urlencode(dict(client_id=cid, client_secret=sec, refresh_token=rt, grant_type='refresh_token')).encode())))['access_token']
     cap = post.get('caption', '')
     first = cap.split('\n')[0].strip()
-    title = re.sub(r'\s+', ' ', first)
-    if len(title) > 90: title = title[:89].rstrip() + '…'
-    title += ' #shorts'
+    long = post.get('long', False)
+    title = post.get('title') or re.sub(r'\s+', ' ', first)
+    if len(title) > 95: title = title[:94].rstrip() + '…'
+    if not long and len(title) <= 90: title += ' #shorts'
     tags = [t.lstrip('#') for t in re.findall(r'#\w+', cap)]
     desc = re.sub(r'\n?Yarın [^\n]*|\n?Sıradaki:[^\n]*', '', cap).strip()
     desc += '\n\nInstagram: @kalanbirsayfa'
     kurgu = '(kurgu)' in first or 'kurgu' in tags
     meta = dict(snippet=dict(title=title, description=desc[:4900], tags=tags[:15], categoryId='27', defaultLanguage='tr', defaultAudioLanguage='tr'),
                 status=dict(privacyStatus=os.environ.get('YT_PRIVACY', 'public'), selfDeclaredMadeForKids=False, containsSyntheticMedia=kurgu))
+    if post.get('publishAt'):
+        meta['status'].update(privacyStatus='private', publishAt=post['publishAt'])
     size = video.stat().st_size
     init = urllib.request.Request(
         'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status&notifySubscribers=true',
@@ -40,7 +43,7 @@ def main(folder):
     res = json.load(urllib.request.urlopen(up, timeout=900))
     vid = res['id']; st = res.get('status', {})
     (d / 'YT_ID').write_text(vid)
-    print(f'YouTube yüklendi: https://youtube.com/shorts/{vid}  durum={st.get("privacyStatus")} upload={st.get("uploadStatus")}')
+    print(f'YouTube yüklendi: https://youtube.com/watch?v={vid}  durum={st.get("privacyStatus")} upload={st.get("uploadStatus")}')
     cover = d / post.get('cover', 'kapak.jpg')
     if cover.exists():
         try:
