@@ -11,7 +11,14 @@ def main(folder):
     if not (cid and sec and rt):
         print('YouTube anahtarları tanımlı değil, atlanıyor.'); return
     d = pathlib.Path(folder); post = json.loads((d / 'post.json').read_text())
-    video = d / post.get('files', ['1.mp4'])[0]
+    if (d / 'YT_ID').exists():
+        print('Zaten YouTube\'a yüklenmiş:', (d / 'YT_ID').read_text().strip()); return
+    if post.get('source'):
+        sys.path.insert(0, str(pathlib.Path(__file__).parent)); import yatay
+        video = pathlib.Path('/tmp/yatay.mp4')
+        yatay.build(post['source'], str(d / 'side.png'), 'assets/yt-outro.png', float(post['cut']), str(video))
+    else:
+        video = d / post.get('files', ['1.mp4'])[0]
     if (d / 'YT_ID').exists():
         print('Zaten YouTube\'a yüklenmiş:', (d / 'YT_ID').read_text().strip()); return
     tok = json.load(urllib.request.urlopen(urllib.request.Request(
