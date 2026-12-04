@@ -6,8 +6,8 @@ import json, os, pathlib, re, sys, urllib.parse, urllib.request
 
 def main(folder):
     cid, sec, rt = (os.environ.get(k, '').strip().strip('"').strip() for k in ('YT_CLIENT_ID', 'YT_CLIENT_SECRET', 'YT_REFRESH_TOKEN'))
-    print(f'Tanı: client_id .apps.googleusercontent.com ile bitiyor={cid.endswith(".apps.googleusercontent.com")}, '
-          secret GOCSPX ile başlıyor={sec.startswith("GOCSPX")}, refresh 1// ile başlıyor={rt.startswith("1//")}, refresh uzunluğu={len(rt)}')
+    print(f'Anahtarlar: client_id={"tamam" if cid.endswith(".apps.googleusercontent.com") else "HATALI"}, '
+          f'secret={"tamam" if sec.startswith("GOCSPX") else "HATALI"}, refresh={"tamam" if rt.startswith("1//") else "HATALI"}')
     if not (cid and sec and rt):
         print('YouTube anahtarları tanımlı değil, atlanıyor.'); return
     d = pathlib.Path(folder); post = json.loads((d / 'post.json').read_text())
