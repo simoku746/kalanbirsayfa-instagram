@@ -18,8 +18,11 @@ jobs:
       - name: Yüklenmemiş yatay videoları yükle (zamanlanmış yayın)
         run: |
           command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          n=0
           for d in $(ls -d youtube/*/ | sort); do
             [ -f "$d/YT_ID" ] && continue
+            [ $n -ge 6 ] && { echo "Günlük pay (6) doldu; Shorts için yer bırakıldı."; break; }
+            n=$((n+1))
             python3 scripts/youtube.py "$d"
             [ -f "$d/YT_ID" ] || { echo "Yükleme durdu (kota ya da hata): $d — kalanlar bir sonraki çalışmada."; break; }
           done
